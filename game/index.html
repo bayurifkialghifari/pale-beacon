@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pale Beacon, a deep-field survey game</title>
+<meta name="description" content="Pale Beacon: fly the survey cutter Meridian through the Kestrel Deep, chart its worlds, and wake the far lighthouse with three archive keys.">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Pale Beacon: a star map with the survey ship Meridian, worlds to scan and a survey log"></canvas>
+<p id="status" role="status" aria-live="polite" class="sr-only"></p>
+
+<div id="hud">
+  <section id="map-hud">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Pale Beacon</h1>
+          <p>Kestrel Deep &middot; Survey 07</p>
+        </div>
+      </div>
+      <div class="objective">
+        <span class="kicker">Objective</span>
+        <strong id="objective">Relight the Pale Beacon</strong>
+        <small id="objective-detail">Archive keys 0 of 3 &middot; 1 of 14 sites charted</small>
+      </div>
+      <div class="gauges">
+        <div class="gauge fuel">
+          <span class="kicker">Fuel</span>
+          <strong id="fuel-value">78</strong>
+          <div class="bar"><i id="fuel-bar"></i></div>
+        </div>
+        <div class="gauge">
+          <span class="kicker">Samples</span>
+          <strong id="samples">6</strong>
+        </div>
+        <div class="gauge">
+          <span class="kicker">Keys</span>
+          <strong id="keys">0/3</strong>
+        </div>
+      </div>
+    </header>
+
+    <aside id="log" aria-label="Survey log">
+      <div class="log-head">
+        <h2>Survey log</h2>
+        <span id="log-count">2 entries</span>
+      </div>
+      <ol id="log-list"></ol>
+    </aside>
+
+    <div id="target-card" class="hidden">
+      <span id="target-kind" class="kicker">Planet</span>
+      <h3 id="target-name">Vesper</h3>
+      <div class="target-row">
+        <span id="target-distance">2.4 AU</span>
+        <span id="target-status" class="status">Uncharted</span>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="prompt">Click a site to lay a course &middot; F for autopilot</div>
+
+    <footer class="controls">
+      <span><b>W</b> thrust</span>
+      <span><b>S</b> retro</span>
+      <span><b>A D</b> turn</span>
+      <span><b>Space</b> scan</span>
+      <span><b>E</b> land</span>
+      <span><b>F</b> autopilot</span>
+      <span><b>R</b> reserve</span>
+      <span><b>Click</b> target</span>
+    </footer>
+  </section>
+
+  <section id="surface-hud">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Pale Beacon</h1>
+          <p>Kestrel Deep &middot; Survey 07</p>
+        </div>
+      </div>
+      <div class="surface-mode"><span class="kicker">Mode</span><strong>Surface survey</strong></div>
+      <div class="surface-clock" id="surface-clock">Surface T+000s</div>
+    </header>
+    <div class="surface-heading">
+      <span class="kicker">Landed &middot; rover Meridian-2</span>
+      <h2 id="surface-title">Vesper</h2>
+    </div>
+    <div class="surface-cargo">
+      <span class="kicker">Cores stowed</span>
+      <strong id="surface-samples">0 / 3</strong>
+      <div class="bar"><i id="surface-bar"></i></div>
+    </div>
+    <p id="surface-message">Drive with A and D. Sample a core with Space.</p>
+    <footer class="controls">
+      <span><b>A D</b> drive</span>
+      <span><b>Space</b> sample</span>
+      <span><b>Q</b> return to orbit</span>
+    </footer>
+  </section>
+
+  <div id="win" class="hidden">
+    <div class="win-inner">
+      <span class="kicker">Signal locked</span>
+      <h2>The beacon wakes.</h2>
+      <p>Three keys turn in the cradle. Across the Kestrel Deep, the colony ships change course for home.</p>
+      <div id="win-stats"></div>
+      <button id="again" type="button" tabindex="-1">Press Enter to fly again</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

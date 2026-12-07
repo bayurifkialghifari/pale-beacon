@@ -1,0 +1,545 @@
+:root {
+  --ink: #e9eef6;
+  --muted: #8b9bb0;
+  --dim: #5d6d82;
+  --line: rgba(150, 178, 208, 0.16);
+  --line-strong: rgba(170, 198, 226, 0.34);
+  --amber: #f0b35a;
+  --cyan: #7fd4e8;
+  --danger: #e07a6a;
+  --panel: rgba(6, 11, 21, 0.78);
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #04060d;
+  color: var(--ink);
+  font-family: var(--body);
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hidden { display: none !important; }
+
+.kicker {
+  display: block;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- the map HUD ---- */
+
+.topbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 22px 28px 30px;
+  background: linear-gradient(to bottom, rgba(4, 7, 13, 0.9), rgba(4, 7, 13, 0));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 240px;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--amber);
+  transform: rotate(45deg);
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  background: var(--amber);
+  opacity: 0.85;
+}
+
+.brand h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.objective {
+  text-align: center;
+  padding-top: 2px;
+  max-width: 430px;
+}
+
+.objective strong {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.objective small {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.gauges {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  min-width: 300px;
+  justify-content: flex-end;
+}
+
+.gauge {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+  min-width: 56px;
+}
+
+.gauge strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge.fuel { min-width: 118px; }
+
+.gauge .bar {
+  width: 110px;
+  height: 3px;
+  margin-top: 7px;
+  background: rgba(160, 186, 212, 0.16);
+}
+
+.gauge .bar i {
+  display: block;
+  height: 100%;
+  width: 78%;
+  background: var(--amber);
+  transition: width 0.2s linear;
+}
+
+.gauge .bar i.low { background: var(--danger); }
+
+#log {
+  position: absolute;
+  top: 104px;
+  right: 24px;
+  width: 348px;
+  max-height: 560px;
+  overflow: hidden;
+  padding: 14px 16px 10px;
+  background: linear-gradient(180deg, rgba(6, 11, 21, 0.84), rgba(6, 11, 21, 0.55));
+  border: 1px solid var(--line);
+}
+
+.log-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.log-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.log-head span {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#log-list li {
+  position: relative;
+  padding: 9px 0 9px 12px;
+  border-bottom: 1px solid rgba(150, 178, 208, 0.09);
+}
+
+#log-list li:last-child { border-bottom: 0; }
+
+#log-list li.new::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 2px;
+  background: var(--amber);
+}
+
+.log-time {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+.log-site {
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+#log-list p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #c2cddc;
+}
+
+#target-card {
+  position: absolute;
+  left: 28px;
+  top: 104px;
+  width: 268px;
+  padding: 13px 16px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+#target-card h3 {
+  margin: 4px 0 8px;
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.target-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.status {
+  color: var(--amber);
+  text-transform: uppercase;
+}
+
+.status.charted { color: var(--cyan); }
+
+#prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: rgba(6, 11, 21, 0.72);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #cdd8e6;
+  white-space: nowrap;
+}
+
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--amber);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+#toast.show { opacity: 1; }
+
+.controls {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 14px;
+  display: flex;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.controls b {
+  font-weight: 400;
+  color: #aab8c9;
+}
+
+/* ---- the surface HUD ---- */
+
+#surface-hud { display: none; }
+
+body.mode-surface #map-hud { display: none; }
+body.mode-surface #surface-hud { display: block; }
+
+.surface-mode {
+  text-align: center;
+  padding-top: 2px;
+}
+
+.surface-mode strong {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.surface-clock {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 6px;
+}
+
+.surface-heading {
+  position: absolute;
+  left: 28px;
+  bottom: 112px;
+}
+
+.surface-heading h2 {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: 54px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+}
+
+.surface-cargo {
+  position: absolute;
+  right: 28px;
+  bottom: 112px;
+  width: 190px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.surface-cargo strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-cargo .bar {
+  height: 3px;
+  margin-top: 8px;
+  background: rgba(160, 186, 212, 0.16);
+}
+
+.surface-cargo .bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--amber);
+  transition: width 0.2s linear;
+}
+
+#surface-message {
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+/* ---- the win card ---- */
+
+#win {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(2, 4, 9, 0.7);
+}
+
+.win-inner {
+  width: min(540px, calc(100vw - 48px));
+  padding: 36px 38px 30px;
+  background: rgba(6, 11, 21, 0.94);
+  border: 1px solid var(--line-strong);
+}
+
+.win-inner h2 {
+  margin: 8px 0 10px;
+  font-family: var(--display);
+  font-size: 48px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.win-inner p {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #c2cddc;
+}
+
+#win-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+#win-stats div {
+  padding: 12px 14px;
+  background: #070c15;
+}
+
+#win-stats span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#win-stats strong {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 400;
+}
+
+#again {
+  margin-top: 22px;
+  padding: 11px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: auto;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+
+@media (max-width: 980px) {
+  #log { width: 300px; }
+  .gauges { gap: 14px; min-width: 0; }
+  .objective { display: none; }
+  .controls { gap: 12px; flex-wrap: wrap; }
+}
+
+@media (max-width: 720px) {
+  #log { display: none; }
+  .topbar { padding: 16px 18px 24px; }
+  .brand { min-width: 0; }
+  #target-card { left: 18px; top: 96px; width: 232px; }
+  .controls { left: 18px; right: 18px; }
+  .surface-heading { left: 18px; bottom: 100px; }
+  .surface-heading h2 { font-size: 38px; }
+  .surface-cargo { right: 18px; bottom: 100px; }
+  #surface-message { white-space: normal; width: 80vw; text-align: center; }
+}
