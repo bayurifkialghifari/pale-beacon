@@ -51,6 +51,25 @@ try {
   process.exitCode = 1;
 }
 
+// ---- a local hand-in says what it wrote: the game's files, the screenshots the judge sees, the
+// dossier's size. The grader ignores this line; a person reading a terminal does not. ----
+
+/** Every file under dir, at any depth: the game/ tree as the judge receives it. */
+function countFiles(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    total += entry.isDirectory() ? countFiles(join(dir, entry.name)) : 1;
+  }
+  return total;
+}
+
+const gameFiles = countFiles(join(out, 'game'));
+const shotFiles = existsSync(join(out, 'screenshots'))
+  ? readdirSync(join(out, 'screenshots')).filter((name) => /\.(png|jpe?g)$/i.test(name)).length
+  : 0;
+const dossierBytes = existsSync(join(out, 'dossier.json')) ? lstatSync(join(out, 'dossier.json')).size : 0;
+console.log(`Pale Beacon: ${gameFiles} game files, ${shotFiles} screenshots, dossier ${dossierBytes} bytes in ${out}`);
+
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
 /**
